@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+
+set -o pipefail
+
+###############################################################################
+# Path Resolution
+###############################################################################
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIRECTORY="$(dirname "$SCRIPT_PATH")"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIRECTORY")"
+
+CONFIGURATION_FILE="${PROJECT_ROOT}/config/projects.json"
+PROJECT_WORKSPACE_COMMAND="${PROJECT_ROOT}/bin/project_workspace"
+
+###############################################################################
+# Validation
+###############################################################################
+
+command -v kdialog >/dev/null 2>&1 || {
+    printf '[ERROR] Required command not found: kdialog\n' >&2
+    exit 1
+}
+
+command -v jq >/dev/null 2>&1 || {
+    kdialog --error "Required command not found: jq"
+    exit 1
+}
+
+[[ -f "$CONFIGURATION_FILE" ]] || {
+    kdialog --error "Configuration file not found: $CONFIGURATION_FILE"
+    exit 1
+}
+
+jq empty "$CONFIGURATION_FILE" >/dev/null 2>&1 || {
+    kdialog --error "Configuration file contains invalid JSON."
+    exit 1
+}
+
+[[ -x "$PROJECT_WORKSPACE_COMMAND" ]] || {
+    kdialog --error "Project Workspace executable not found: $PROJECT_WORKSPACE_COMMAND"
+    exit 1
+}
+
+###############################################################################
+# Project Selection
+###############################################################################
+
+mapfile -t project_names < <(
+    jq -r '.projects[].name' "$CONFIGURATION_FILE"
+)
+
+if [[ "${#project_names[@]}" -eq 0 ]]; then
+    kdialog --error "No projects are configured."
+    exit 1
+fi
+
+selected_project="$(
+    kdialog \
+        --title "Project Workspace" \
+        --geometry 300x100 \
+        --combobox "Project:" \
+        "${project_names[@]}"
+)"
+
+selection_status=$?
+
+if [[ "$selection_status" -ne 0 || -z "$selected_project" ]]; then
+    exit 0
+fi
+
+###############################################################################
+# Project Launching
+###############################################################################
+
+"$PROJECT_WORKSPACE_COMMAND" "$selected_project"
