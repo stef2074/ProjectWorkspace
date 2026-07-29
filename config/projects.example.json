@@ -10,22 +10,42 @@
         "command": "code"
       },
       "browser": {
-        "github": "https://github.com/your-user/ExampleProject",
-        "jira": "https://jira.example.com"
+        "urls": [
+          {
+            "name": "GitHub",
+            "url": "https://github.com/your-user/ExampleProject"
+          },
+          {
+            "name": "Issue Tracker",
+            "url": "https://jira.example.com/projects/EXAMPLE"
+          },
+          {
+            "name": "Documentation",
+            "url": "https://docs.example.com"
+          }
+        ]
       }
     },
     {
       "name": "AnotherProject",
       "directory": "/home/your-user/Code/AnotherProject",
       "workspace": "/home/your-user/Code/AnotherProject/AnotherProject.code-workspace",
-      "virtualDesktop": "WEB",
+      "virtualDesktop": "TEST",
       "terminalTitle": "AnotherProject",
       "editor": {
         "command": "code"
       },
       "browser": {
-        "github": "https://github.com/your-user/AnotherProject",
-        "jira": "https://jira.example.com"
+        "urls": [
+          {
+            "name": "Repository",
+            "url": "https://git.example.com/AnotherProject"
+          },
+          {
+            "name": "CI/CD",
+            "url": "https://ci.example.com"
+          }
+        ]
       }
     }
   ]

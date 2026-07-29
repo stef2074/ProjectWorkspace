@@ -57,8 +57,7 @@ validate_loaded_project() {
     local project_virtual_desktop
     local terminal_title
     local editor_command
-    local github_url
-    local jira_url
+    local browser_urls
 
     project_name="$(get_project_name)"
     project_directory="$(get_project_directory)"
@@ -66,8 +65,7 @@ validate_loaded_project() {
     project_virtual_desktop="$(get_virtual_desktop)"
     terminal_title="$(get_terminal_title)"
     editor_command="$(get_editor_command)"
-    github_url="$(get_github_url)"
-    jira_url="$(get_jira_url)"
+    browser_urls="$(get_browser_urls)"
 
     validate_required_value \
         "$project_name" \
@@ -94,12 +92,8 @@ validate_loaded_project() {
         "Editor command is missing for: $project_name"
 
     validate_required_value \
-        "$github_url" \
-        "GitHub URL is missing for: $project_name"
-
-    validate_required_value \
-        "$jira_url" \
-        "Jira URL is missing for: $project_name"
+        "$browser_urls" \
+        "At least one browser URL is required for: $project_name"
 
     require_directory "$project_directory"
     require_file "$workspace_file"
@@ -134,10 +128,6 @@ get_editor_command() {
     jq -r '.editor.command' <<<"$PROJECT_JSON"
 }
 
-get_github_url() {
-    jq -r '.browser.github' <<<"$PROJECT_JSON"
-}
-
-get_jira_url() {
-    jq -r '.browser.jira' <<<"$PROJECT_JSON"
+get_browser_urls() {
+    jq -r '.browser.urls[].url' <<<"$PROJECT_JSON"
 }

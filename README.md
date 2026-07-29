@@ -1,52 +1,140 @@
 # Project Workspace
 
-Project Workspace is a Bash utility for KDE Plasma 6 that prepares a software development workspace with a single command.
+Prepare your KDE Plasma 6 development workspace with a single command.
 
-For each configured project, it can:
-
-- Create or switch to a KDE virtual desktop
-- Open the project in Visual Studio Code
-- Open a Konsole window or tab
-- Launch Google Chrome with project-specific GitHub and Jira pages
-
-The goal is to eliminate repetitive setup tasks and make switching between projects nearly instantaneous.
-
----
+Project Workspace automates the repetitive steps involved in starting work on a project. It creates or switches to a KDE Plasma virtual desktop, launches Visual Studio Code, opens a Konsole terminal, and opens project-specific web resources in Google Chrome.
 
 ## Features
 
-- Simple JSON-based project configuration
-- Automatic virtual desktop creation
-- Automatic virtual desktop switching
-- Opens a Visual Studio Code workspace
-- Reuses existing Konsole tabs when appropriate
-- Opens project-specific GitHub and Jira pages
+- Select a project from a graphical launcher
+- Automatically create missing KDE Plasma virtual desktops
+- Switch to the project's virtual desktop
+- Launch a Visual Studio Code workspace
+- Open a Konsole terminal with a custom title
+- Open any number of project-specific web resources in Google Chrome
+- JSON-based project configuration
 - Modular Bash implementation
-- Minimal external dependencies
-
----
 
 ## Requirements
 
-Tested on:
-
-- Fedora Linux 44
+- Linux
 - KDE Plasma 6
-
-Required applications:
-
 - Bash
-- busctl
-- qdbus
-- jq
-- kdialog
+- `busctl`
+- `qdbus`
+- `jq`
+- `kdialog`
 - Visual Studio Code
 - Konsole
 - Google Chrome
 
----
+## Installation
 
-## Directory Structure
+Clone the repository:
+
+```bash
+git clone https://github.com/stef2074/ProjectWorkspace.git
+cd ProjectWorkspace
+```
+
+Create your local configuration:
+
+```bash
+cp config/projects.example.json config/projects.json
+```
+
+Make the launchers executable:
+
+```bash
+chmod +x bin/project_workspace
+chmod +x bin/project_workspace_launcher
+```
+
+(Optional) Create symbolic links:
+
+```bash
+sudo ln -sf "$PWD/bin/project_workspace" /usr/local/bin/project_workspace
+sudo ln -sf "$PWD/bin/project_workspace_launcher" /usr/local/bin/project_workspace_launcher
+```
+
+> [!NOTE]
+> `config/projects.json` is intentionally excluded from version control so each developer can maintain their own project configuration.
+
+## Usage
+
+Launch the graphical project selector:
+
+```bash
+project_workspace_launcher
+```
+
+Or launch a project directly:
+
+```bash
+project_workspace <project-name>
+```
+
+Example:
+
+```bash
+project_workspace JobAssistant
+```
+
+## Configuration
+
+Project Workspace is configured using `config/projects.json`.
+
+Each project defines:
+
+| Property | Description |
+|----------|-------------|
+| `name` | Project name shown in the launcher. |
+| `directory` | Project directory. |
+| `workspace` | Visual Studio Code workspace file. |
+| `virtualDesktop` | KDE Plasma virtual desktop name. |
+| `terminalTitle` | Konsole window title. |
+| `editor.command` | Editor executable (for example `code`). |
+| `browser.urls` | List of named URLs to open in Google Chrome. |
+
+Example:
+
+```json
+{
+  "name": "ExampleProject",
+  "directory": "/home/your-user/Code/ExampleProject",
+  "workspace": "/home/your-user/Code/ExampleProject/ExampleProject.code-workspace",
+  "virtualDesktop": "DEV",
+  "terminalTitle": "ExampleProject",
+  "editor": {
+    "command": "code"
+  },
+  "browser": {
+    "urls": [
+      {
+        "name": "GitHub",
+        "url": "https://github.com/your-user/ExampleProject"
+      },
+      {
+        "name": "Issue Tracker",
+        "url": "https://jira.example.com/projects/EXAMPLE"
+      },
+      {
+        "name": "Documentation",
+        "url": "https://docs.example.com"
+      }
+    ]
+  }
+}
+```
+
+Each entry in `browser.urls` consists of:
+
+- `name` — A descriptive label for the resource.
+- `url` — The URL to open.
+
+Any number of URLs may be configured for a project. URLs are opened in the order they appear in the configuration.
+
+## Project Structure
 
 ```text
 ProjectWorkspace/
@@ -54,7 +142,8 @@ ProjectWorkspace/
 │   ├── project_workspace
 │   └── project_workspace_launcher
 ├── config/
-│   └── projects.example.json
+│   ├── projects.example.json   # Example configuration
+│   └── projects.json           # Local configuration (ignored by Git)
 ├── lib/
 │   ├── browser.sh
 │   ├── common.sh
@@ -67,126 +156,6 @@ ProjectWorkspace/
 └── README.md
 ```
 
----
-
-## Installation
-
-Clone the repository.
-
-```bash
-git clone https://github.com/stef2074/ProjectWorkspace.git
-cd ProjectWorkspace
-```
-
-Copy the example configuration.
-
-```bash
-cp config/projects.example.json config/projects.json
-```
-
-The `projects.json` file is intentionally excluded from version control because it contains user-specific paths and project information.
-
-Edit `config/projects.json` to match your environment.
-
-Make the launchers executable.
-
-```bash
-chmod +x bin/project_workspace
-chmod +x bin/project_workspace_launcher
-```
-
-(Optional) Add the `bin` directory to your `PATH`, or create symbolic links so the commands are available from anywhere.
-
-Example:
-
-```bash
-sudo ln -s "$PWD/bin/project_workspace" \
-    /usr/local/bin/project_workspace
-
-sudo ln -s "$PWD/bin/project_workspace_launcher" \
-    /usr/local/bin/project_workspace_launcher
-```
-
----
-
-## Configuration
-
-One or more projects can be defined in `config/projects.json`.
-
-Each project is represented by a JSON object containing:
-
-- Project name
-- Project directory
-- Visual Studio Code workspace
-- Virtual desktop
-- Konsole tab title
-- Editor command
-- GitHub URL
-- Jira URL
-
-Example:
-
-```json
-{
-  "projects": [
-    {
-      "name": "ExampleProject",
-      "directory": "/home/your-user/Code/ExampleProject",
-      "workspace": "/home/your-user/Code/ExampleProject/ExampleProject.code-workspace",
-      "virtualDesktop": "DEV",
-      "terminalTitle": "ExampleProject",
-      "editor": {
-        "command": "code"
-      },
-      "browser": {
-        "github": "https://github.com/your-user/ExampleProject",
-        "jira": "https://jira.example.com"
-      }
-    }
-  ]
-}
-```
-
-Replace the example values with paths, URLs, and project information appropriate for your environment.
-
----
-
-## Usage
-
-Launch a project directly.
-
-```bash
-project_workspace ExampleProject
-```
-
-Or launch the graphical project selector.
-
-```bash
-project_workspace_launcher
-```
-
----
-
-## Supported Applications
-
-Current version supports:
-
-- KDE Plasma virtual desktops
-- Visual Studio Code
-- Konsole
-- Google Chrome
-
----
-
-## Future Enhancements
-
-- Support additional editors
-- Support additional browsers
-- Support additional terminal emulators
-- Custom project startup commands
-
----
-
 ## License
 
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+This project is licensed under the MIT License.

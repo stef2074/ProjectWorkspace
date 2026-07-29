@@ -13,21 +13,14 @@ validate_browser_dependencies() {
 ###############################################################################
 
 launch_browser() {
-    local project_name
-    local github_url
-    local jira_url
+    local -a browser_urls
 
-    project_name="$(get_project_name)"
-    github_url="$(get_github_url)"
-    jira_url="$(get_jira_url)"
+    mapfile -t browser_urls < <(get_browser_urls)
 
-    validate_browser_dependencies
-
-    info "Launching browser for ${project_name}..."
+    ((${#browser_urls[@]} > 0)) || return
 
     google-chrome \
         --new-window \
-        "$github_url" \
-        "$jira_url" \
+        "${browser_urls[@]}" \
         >/dev/null 2>&1 &
 }
