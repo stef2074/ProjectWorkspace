@@ -77,7 +77,7 @@ project_workspace <project-name>
 Example:
 
 ```bash
-project_workspace JobAssistant
+project_workspace ExampleProject
 ```
 
 ## Configuration
