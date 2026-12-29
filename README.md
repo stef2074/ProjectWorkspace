@@ -11,7 +11,7 @@ Project Workspace automates the repetitive steps involved in starting work on a 
 - Switch to the project's virtual desktop
 - Launch a Visual Studio Code workspace
 - Open a Konsole terminal with a custom title
-- Open any number of project-specific web resources in Google Chrome
+- Open project-specific web resources in Google Chrome
 - JSON-based project configuration
 - Modular Bash implementation
 
@@ -62,6 +62,15 @@ sudo ln -sf "$PWD/bin/project_workspace_launcher" /usr/local/bin/project_workspa
 
 ## Usage
 
+From the repository root, launch the graphical project selector or a project directly without creating symbolic links:
+
+```bash
+./bin/project_workspace_launcher
+./bin/project_workspace ExampleProject
+```
+
+If you created the optional symbolic links (or added the `bin/` directory to your `PATH`), you can invoke the commands from any directory.
+
 Launch the graphical project selector:
 
 ```bash
@@ -84,7 +93,7 @@ project_workspace ExampleProject
 
 Project Workspace is configured using `config/projects.json`.
 
-Each project defines:
+The root JSON object contains a `projects` array. Each project entry defines:
 
 | Property | Description |
 |----------|-------------|
@@ -92,7 +101,7 @@ Each project defines:
 | `directory` | Project directory. |
 | `workspace` | Visual Studio Code workspace file. |
 | `virtualDesktop` | KDE Plasma virtual desktop name. |
-| `terminalTitle` | Konsole window title. |
+| `terminalTitle` | Konsole window or tab title. |
 | `editor.command` | Editor executable (for example `code`). |
 | `browser.urls` | List of named URLs to open in Google Chrome. |
 
@@ -100,30 +109,34 @@ Example:
 
 ```json
 {
-  "name": "ExampleProject",
-  "directory": "/home/your-user/Code/ExampleProject",
-  "workspace": "/home/your-user/Code/ExampleProject/ExampleProject.code-workspace",
-  "virtualDesktop": "DEV",
-  "terminalTitle": "ExampleProject",
-  "editor": {
-    "command": "code"
-  },
-  "browser": {
-    "urls": [
-      {
-        "name": "GitHub",
-        "url": "https://github.com/your-user/ExampleProject"
+  "projects": [
+    {
+      "name": "ExampleProject",
+      "directory": "/home/your-user/Code/ExampleProject",
+      "workspace": "/home/your-user/Code/ExampleProject/ExampleProject.code-workspace",
+      "virtualDesktop": "DEV",
+      "terminalTitle": "ExampleProject",
+      "editor": {
+        "command": "code"
       },
-      {
-        "name": "Issue Tracker",
-        "url": "https://jira.example.com/projects/EXAMPLE"
-      },
-      {
-        "name": "Documentation",
-        "url": "https://docs.example.com"
+      "browser": {
+        "urls": [
+          {
+            "name": "GitHub",
+            "url": "https://github.com/your-user/ExampleProject"
+          },
+          {
+            "name": "Issue Tracker",
+            "url": "https://jira.example.com/projects/EXAMPLE"
+          },
+          {
+            "name": "Documentation",
+            "url": "https://docs.example.com"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }
 ```
 
@@ -132,7 +145,7 @@ Each entry in `browser.urls` consists of:
 - `name` — A descriptive label for the resource.
 - `url` — The URL to open.
 
-Any number of URLs may be configured for a project. URLs are opened in the order they appear in the configuration.
+Configure one or more URLs for a project. URLs are opened in the order they appear in the configuration.
 
 ## Project Structure
 
@@ -151,10 +164,20 @@ ProjectWorkspace/
 │   ├── desktop.sh
 │   ├── editor.sh
 │   └── terminal.sh
+├── docs/
+│   ├── architecture.md
+│   ├── common-engineering-principles.md
+│   ├── engineering-principles.md
+│   └── project-instructions.md
+├── AGENTS.md
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
+
+## Documentation
+
+See the [architecture](docs/architecture.md) for component responsibilities, execution flow and current implementation limitations.
 
 ## License
 
