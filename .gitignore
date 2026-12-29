@@ -1,2 +1,5 @@
 # Project-specific configuration
 config/projects.json
+
+# KDE directory metadata
+.directory
